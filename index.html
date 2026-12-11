@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101110">
+  <meta name="description" content="Explorez les fiches techniques, les moteurs et les habitacles des voitures qui vous font vibrer.">
+  <title>MOTORA — La voiture, dans le moindre détail</title>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101110;
+      --surface: #171917;
+      --surface-raised: #1d201d;
+      --line: #292c29;
+      --muted: #898e88;
+      --text: #f3f4ef;
+      --accent: #c5f36b;
+      --accent-dark: #a7d34e;
+      --font: "DM Sans", sans-serif;
+      --display: "Manrope", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.5 var(--font);
+    }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    .shell { max-width: 1440px; margin: auto; padding: 0 6.1%; }
+    .topbar {
+      height: 74px;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      font: 800 20px/1 var(--display);
+      letter-spacing: -.08em;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #141711;
+      font-size: 15px;
+      letter-spacing: -.09em;
+    }
+    .brand span:last-child { letter-spacing: .12em; }
+    .nav { display: flex; align-items: center; gap: 34px; color: #b0b4ae; font-size: 13px; }
+    .nav a:hover, .nav a.active { color: var(--text); }
+    .nav a.active { position: relative; }
+    .nav a.active::after {
+      content: "";
+      position: absolute;
+      height: 2px;
+      left: 0;
+      right: 0;
+      bottom: -27px;
+      background: var(--accent);
+    }
+    .header-note { color: var(--muted); font-size: 12px; }
+    main { padding-bottom: 64px; }
+    .intro { padding: 48px 0 27px; }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 17px; height: 1px; background: var(--accent); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      margin: 12px 0 8px;
+      font: 700 clamp(28px, 3.2vw, 42px)/1.16 var(--display);
+      letter-spacing: -.06em;
+    }
+    .intro p { color: var(--muted); margin: 0; font-size: 14px; }
+    .search-panel {
+      display: flex;
+      gap: 10px;
+      margin: 28px 0 30px;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 160px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 15px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--muted);
+      transition: border-color .2s;
+    }
+    .search-box:focus-within { border-color: #687450; }
+    .search-box svg { width: 17px; flex: 0 0 auto; }
+    .search-box input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+    }
+    input::placeholder { color: #777c76; }
+    .filter-select {
+      height: 48px;
+      min-width: 157px;
+      padding: 0 38px 0 15px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface);
+      color: #d7dad4;
+      cursor: pointer;
+    }
+    .filter-select:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .catalog-layout { display: grid; grid-template-columns: minmax(0, 1fr) 315px; gap: 24px; align-items: start; }
+    .feature {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    .feature-image {
+      position: relative;
+      height: clamp(280px, 34vw, 420px);
+      overflow: hidden;
+      background: #222621;
+    }
+    .feature-image::after {
+      content: "";
+      position: absolute;
+      inset: 36% 0 0;
+      background: linear-gradient(0deg, rgba(13,15,13,.83), transparent);
+      pointer-events: none;
+    }
+    .feature-image img { width: 100%; height: 100%; object-fit: cover; object-position: center 57%; display: block; transition: opacity .25s; }
+    .photo-label {
+      position: absolute;
+      z-index: 1;
+      top: 17px;
+      left: 17px;
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+      padding: 7px 10px;
+      border: 1px solid rgba(255,255,255,.17);
+      border-radius: 4px;
+      background: rgba(15,17,15,.68);
+      color: white;
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      backdrop-filter: blur(8px);
+    }
+    .photo-label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .feature-heading {
+      position: absolute;
+      z-index: 2;
+      bottom: 21px;
+      left: 25px;
+      right: 25px;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 15px;
+    }
+    .feature-heading .eyebrow { font-size: 9px; }
+    .feature-heading h2 {
+      margin: 6px 0 0;
+      font: 700 clamp(24px, 3vw, 34px)/1.15 var(--display);
+      letter-spacing: -.055em;
+    }
+    .year-chip { padding: 7px 10px; border: 1px solid rgba(255,255,255,.26); border-radius: 4px; color: #f1f2ed; font-size: 11px; }
+    .detail-tabs {
+      display: flex;
+      gap: 23px;
+      padding: 0 25px;
+      border-bottom: 1px solid var(--line);
+    }
+    .tab {
+      position: relative;
+      padding: 15px 0 14px;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .tab:hover { color: white; }
+    .tab[aria-selected="true"] { color: var(--accent); }
+    .tab[aria-selected="true"]::after { content: ""; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: var(--accent); }
+    .spec-grid { display: grid; grid-template-columns: repeat(4, 1fr); padding: 22px 25px 24px; }
+    .spec-item { min-height: 52px; padding: 0 15px; border-right: 1px solid var(--line); }
+    .spec-item:first-child { padding-left: 0; }
+    .spec-item:last-child { border-right: 0; }
+    .spec-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 10px; }
+    .spec-value { display: block; font: 700 16px/1.2 var(--display); letter-spacing: -.035em; }
+    .spec-value small { color: #b7bbb4; font: 400 10px var(--font); letter-spacing: 0; }
+    .feature-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 25px 20px; }
+    .price-note { color: var(--muted); font-size: 11px; }
+    .price-note strong { display: block; margin-top: 2px; color: #e8eae5; font: 600 14px var(--display); }
+    .view-full {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 13px;
+      border: 1px solid #444a3d;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 11px;
+      transition: background .2s, border-color .2s;
+    }
+    .view-full:hover { border-color: var(--accent); background: rgba(197,243,107,.07); }
+    .view-full svg { width: 14px; height: 14px; }
+    .side-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 1px 14px; }
+    .side-head h3 { margin: 0; font: 700 14px var(--display); }
+    .result-count { color: var(--muted); font-size: 10px; }
+    .car-list { display: grid; gap: 9px; max-height: 600px; overflow-y: auto; padding-right: 3px; scrollbar-color: #434840 transparent; scrollbar-width: thin; }
+    .car-card {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 94px minmax(0, 1fr) 16px;
+      align-items: center;
+      gap: 12px;
+      padding: 9px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+    }
+    .car-card:hover { border-color: #51594a; background: #1b1e1b; }
+    .car-card[aria-current="true"] { border-color: #71834e; background: #1b2017; }
+    .car-card img { width: 94px; height: 64px; border-radius: 4px; object-fit: cover; background: #292d28; }
+    .car-name { display: block; overflow: hidden; color: #f0f1ed; font: 600 12px/1.45 var(--display); text-overflow: ellipsis; white-space: nowrap; }
+    .car-meta { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .car-price { display: block; margin-top: 5px; color: var(--accent); font-size: 10px; font-weight: 600; }
+    .card-arrow { color: #777d73; font-size: 16px; }
+    .empty-state { padding: 25px 18px; border: 1px dashed var(--line); border-radius: 7px; color: var(--muted); text-align: center; font-size: 12px; }
+    .empty-state strong { display: block; margin-bottom: 5px; color: var(--text); font-size: 13px; }
+    .bottom-note { display: flex; gap: 9px; align-items: center; margin-top: 23px; color: var(--muted); font-size: 10px; }
+    .bottom-note svg { flex: 0 0 auto; width: 14px; color: var(--accent); }
+    footer { border-top: 1px solid rgba(255,255,255,.07); padding: 21px 0 26px; color: #747a72; font-size: 10px; }
+    footer .shell { display: flex; justify-content: space-between; gap: 16px; }
+
+    @media (max-width: 960px) {
+      .shell { padding: 0 4%; }
+      .catalog-layout { grid-template-columns: minmax(0, 1fr) 280px; gap: 15px; }
+      .car-card { grid-template-columns: 76px minmax(0, 1fr) 12px; gap: 9px; }
+      .car-card img { width: 76px; }
+      .spec-grid { padding-left: 19px; padding-right: 19px; }
+      .spec-item { padding: 0 10px; }
+      .feature-heading { left: 20px; right: 20px; }
+    }
+    @media (max-width: 720px) {
+      .header-note, .nav a:not(.active) { display: none; }
+      .nav { gap: 0; }
+      .nav a.active::after { bottom: -27px; }
+      .topbar { height: 64px; }
+      .intro { padding-top: 34px; }
+      .search-panel { flex-wrap: wrap; }
+      .search-box { flex-basis: 100%; }
+      .filter-select { flex: 1; min-width: 0; }
+      .catalog-layout { grid-template-columns: 1fr; }
+      .feature-image { height: clamp(250px, 60vw, 380px); }
+      .car-list { grid-template-columns: repeat(2, minmax(0,1fr)); max-height: none; }
+      .car-card { grid-template-columns: 70px minmax(0, 1fr); gap: 9px; }
+      .car-card img { width: 70px; height: 58px; }
+      .card-arrow { display: none; }
+      .side-head { padding-top: 10px; }
+    }
+    @media (max-width: 420px) {
+      .shell { padding: 0 18px; }
+      .spec-grid { grid-template-columns: repeat(2, 1fr); row-gap: 18px; }
+      .spec-item:nth-child(2) { border-right: 0; }
+      .spec-item:nth-child(3) { padding-left: 0; }
+      .spec-item:nth-child(3), .spec-item:nth-child(4) { padding-top: 12px; border-top: 1px solid var(--line); }
+      .detail-tabs { gap: 18px; padding: 0 18px; }
+      .feature-footer { padding-left: 18px; padding-right: 18px; }
+      .car-list { grid-template-columns: 1fr; }
+      footer .shell { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar shell">
+    <a class="brand" href="#" aria-label="Motora, accueil">
+      <span class="brand-mark">M.</span><span>MOTORA</span>
+    </a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a class="active" href="#catalogue">Catalogue</a>
+      <a href="#catalogue">Guides</a>
+      <a href="#catalogue">À propos</a>
+    </nav>
+    <span class="header-note">La passion, en détail.</span>
+  </header>
+
+  <main class="shell" id="catalogue">
+    <section class="intro" aria-labelledby="page-title">
+      <span class="eyebrow">Le catalogue automobile</span>
+      <h1 id="page-title">Trouvez votre prochaine obsession.</h1>
+      <p>Comparez les modèles, explorez leur mécanique et installez-vous à bord.</p>
+    </section>
+
+    <form class="search-panel" role="search" onsubmit="return false">
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+        <input id="search" type="search" placeholder="Rechercher une marque ou un modèle..." autocomplete="off" aria-label="Rechercher une marque ou un modèle">
+      </label>
+      <label>
+        <span class="visually-hidden"></span>
+        <select id="make-filter" class="filter-select" aria-label="Filtrer par marque">
+          <option value="">Toutes les marques</option>
+        </select>
+      </label>
+      <label>
+        <select id="sort-filter" class="filter-select" aria-label="Trier les voitures">
+          <option value="popular">Les plus populaires</option>
+          <option value="price-asc">Prix croissant</option>
+          <option value="price-desc">Prix décroissant</option>
+          <option value="power-desc">Puissance</option>
+        </select>
+      </label>
+    </form>
+
+    <section class="catalog-layout" aria-label="Catalogue et fiche du véhicule">
+      <article class="feature" aria-live="polite">
+        <div class="feature-image">
+          <img id="feature-photo" src="" alt="">
+          <span class="photo-label" id="photo-label">Vue extérieure</span>
+          <div class="feature-heading">
+            <div>
+              <span class="eyebrow" id="feature-make"></span>
+              <h2 id="feature-name"></h2>
+            </div>
+            <span class="year-chip" id="feature-year"></span>
+          </div>
+        </div>
+        <div class="detail-tabs" role="tablist" aria-label="Vues du véhicule">
+          <button class="tab" id="tab-exterior" type="button" role="tab" aria-selected="true" data-view="exterior">Extérieur</button>
+          <button class="tab" id="tab-engine" type="button" role="tab" aria-selected="false" data-view="engine">Moteur</button>
+          <button class="tab" id="tab-interior" type="button" role="tab" aria-selected="false" data-view="interior">Intérieur</button>
+          <button class="tab" id="tab-specs" type="button" role="tab" aria-selected="false" data-view="specs">Fiche technique</button>
+        </div>
+        <div class="spec-grid" id="spec-grid" aria-label="Caractéristiques principales"></div>
+        <div class="feature-footer">
+          <div class="price-note">Prix catalogue<strong></strong></div>
+          <button class="view-full" id="view-full" type="button">
+            Voir la fiche complète
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"></path></svg>
+          </button>
+        </div>
+      </article>
+
+      <aside aria-labelledby="list-title">
+        <div class="side-head">
+          <h3 id="list-title">À découvrir</h3>
+          <span class="result-count" id="result-count"></span>
+        </div>
+        <div class="car-list" id="car-list" aria-live="polite"></div>
+        <p class="bottom-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 7.7 7.5 9.5 4.3-1.8 7.5-4.9 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>
+          Fiches soigneusement sélectionnées pour les passionnés.
+        </p>
+      </aside>
+    </section>
+  </main>
+  <footer><div class="shell"><span>© 2025 MOTORA — La voiture, dans le moindre détail.</span><span>Données indicatives selon les versions et marchés.</span></div></footer>
+
+  <script>
+    const cars = [
+      {
+        id: "porsche-911", make: "Porsche", model: "911 Carrera GTS", year: 2025, category: "Coupé sportif",
+        power: 541, zeroToHundred: "3,0 s", topSpeed: 312, engine: "3.6 L flat-six hybride", transmission: "PDK 8 rapports",
+        drivetrain: "Propulsion", fuel: "Hybride essence", seats: 4, price: 176500,
+        exterior: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=85",
+        enginePhoto: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1400&q=85",
+        interior: "https://images.unsplash.com/photo-1507136566006-cfc505b114fc?auto=format&fit=crop&w=1400&q=85",
+        alt: "Coupé sportif Porsche sur une route de montagne", popularity: 1
+      },
+      {
+        id: "bmw-m3", make: "BMW", model: "M3 Competition", year: 2025, category: "Berline sportive",
+        power: 530, zeroToHundred: "3,5 s", topSpeed: 290, engine: "3.0 L 6 cylindres en ligne", transmission: "M Steptronic 8 rapports",
+        drivetrain: "Propulsion", fuel: "Essence", seats: 5, price: 112300,
+        exterior: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1400&q=85",
+        enginePhoto: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1400&q=85",
+        interior: "https://images.unsplash.com/photo-1507136566006-cfc505b114fc?auto=format&fit=crop&w=1400&q=85",
+        alt: "Berline sportive BMW photographiée en extérieur", popularity: 2
+      },
+      {
+        id: "mercedes-amg-gt", make: "Mercedes-AMG", model: "AMG GT 63", year: 2025, category: "Coupé grand tourisme",
+        power: 585, zeroToHundred: "3,2 s", topSpeed: 315, engine: "4.0 L V8 biturbo", transmission: "AMG SPEEDSHIFT MCT 9G",
+        drivetrain: "4MATIC+", fuel: "Essence", seats: 4, price: 188900,
+        exterior: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1400&q=85",
+        enginePhoto: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1400&q=85",
+        interior: "https://images.unsplash.com/photo-1507136566006-cfc505b114fc?auto=format&fit=crop&w=1400&q=85",
+        alt: "Coupé grand tourisme Mercedes-AMG", popularity: 3
+      },
+      {
+        id: "audi-rs6", make: "Audi", model: "RS 6 Avant performance", year: 2025, category: "Break sportif",
+        power: 630, zeroToHundred: "3,4 s", topSpeed: 305, engine: "4.0 L V8 biturbo", transmission: "Tiptronic 8 rapports",
+        drivetrain: "quattro", fuel: "Essence", seats: 5, price: 152900,
+        exterior: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=1400&q=85",
+        enginePhoto: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1400&q=85",
+        interior: "https://images.unsplash.com/photo-1507136566006-cfc505b114fc?auto=format&fit=crop&w=1400&q=85",
+        alt: "Break premium Audi sur une route ouverte", popularity: 4
+      },
+      {
+        id: "tesla-model-s", make: "Tesla", model: "Model S Plaid", year: 2025, category: "Berline électrique",
+        power: 1020, zeroToHundred: "2,1 s", topSpeed: 322, engine: "3 moteurs électriques", transmission: "Transmission à rapport unique",
+        drivetrain: "Transmission intégrale", fuel: "Électrique", seats: 5, price: 109990,
+        exterior: "https://images.unsplash.com/photo-1560958089-b8a1929cea89?auto=format&fit=crop&w=1400&q=85",
+        enginePhoto: "https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=1400&q=85",
+        interior: "https://images.unsplash.com/photo-1566933293069-b55c7f326dd4?auto=format&fit=crop&w=1400&q=85",
+        alt: "Berline électrique Tesla sur une route", popularity: 5
+      },
+      {
+        id: "toyota-supra", make: "Toyota", model: "GR Supra 3.0", year: 2025, category: "Coupé sportif",
+        power: 387, zeroToHundred: "4,1 s", topSpeed: 250, engine: "3.0 L 6 cylindres en ligne", transmission: "Automatique 8 rapports",
+        drivetrain: "Propulsion", fuel: "Essence", seats: 2, price: 69900,
+        exterior: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1400&q=85",
+        enginePhoto: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1400&q=85",
+        interior: "https://images.unsplash.com/photo-1507136566006-cfc505b114fc?auto=format&fit=crop&w=1400&q=85",
+        alt: "Coupé sportif Toyota sur une route", popularity: 6
+      },
+      {
+        id: "ferrari-296", make: "Ferrari", model: "296 GTB", year: 2025, category: "Berlinette hybride",
+        power: 830, zeroToHundred: "2,9 s", topSpeed: 330, engine: "3.0 L V6 biturbo hybride", transmission: "Double embrayage 8 rapports",
+        drivetrain: "Propulsion", fuel: "Hybride rechargeable", seats: 2, price: 285000,
+        exterior: "https://images.unsplash.com/photo-1592198084033-aade902d1aae?auto=format&fit=crop&w=1400&q=85",
+        enginePhoto: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1400&q=85",
+        interior: "https://images.unsplash.com/photo-1507136566006-cfc505b114fc?auto=format&fit=crop&w=1400&q=85",
+        alt: "Voiture sportive Ferrari rouge", popularity: 7
+      },
+      {
+        id: "range-rover-sport", make: "Land Rover", model: "Range Rover Sport P510e", year: 2025, category: "SUV hybride rechargeable",
+        power: 510, zeroToHundred: "5,4 s", topSpeed: 242, engine: "3.0 L 6 cylindres hybride", transmission: "Automatique 8 rapports",
+        drivetrain: "Transmission intégrale", fuel: "Hybride rechargeable", seats: 5, price: 121900,
+        exterior: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1400&q=85",
+        enginePhoto: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1400&q=85",
+        interior: "https://images.unsplash.com/photo-1507136566006-cfc505b114fc?auto=format&fit=crop&w=1400&q=85",
+        alt: "SUV premium sur une route de campagne", popularity: 8
+      }
+    ];
+
+    const viewLabels = { exterior: "Vue extérieure", engine: "Le moteur", interior: "L'habitacle" };
+    const viewAlt = {
+      exterior: car => car.alt,
+      engine: car => `Vue du moteur — ${car.make} ${car.model}`,
+      interior: car => `Vue de l'habitacle — ${car.make} ${car.model}`
+    };
+    const elements = {
+      search: document.querySelector("#search"),
+      make: document.querySelector("#make-filter"),
+      sort: document.querySelector("#sort-filter"),
+      list: document.querySelector("#car-list"),
+      count: document.querySelector("#result-count"),
+      photo: document.querySelector("#feature-photo"),
+      photoLabel: document.querySelector("#photo-label"),
+      makeName: document.querySelector("#feature-make"),
+      name: document.querySelector("#feature-name"),
+      year: document.querySelector("#feature-year"),
+      specs: document.querySelector("#spec-grid"),
+      price: document.querySelector(".price-note strong")
+    };
+    let activeId = cars[0].id;
+    let activeView = "exterior";
+    const euro = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+
+    function filteredCars() {
+      const query = elements.search.value.trim().toLocaleLowerCase("fr");
+      const make = elements.make.value;
+      const result = cars.filter(car =>
+        (!make || car.make === make) &&
+        (!query || `${car.make} ${car.model} ${car.category} ${car.fuel}`.toLocaleLowerCase("fr").includes(query))
+      );
+      switch (elements.sort.value) {
+        case "price-asc": return result.sort((a, b) => a.price - b.price);
+        case "price-desc": return result.sort((a, b) => b.price - a.price);
+        case "power-desc": return result.sort((a, b) => b.power - a.power);
+        default: return result.sort((a, b) => a.popularity - b.popularity);
+      }
+    }
+
+    function renderSpecs(car) {
+      const items = activeView === "specs"
+        ? [
+            ["Puissance", `${car.power.toLocaleString("fr-FR")} <small>ch</small>`],
+            ["0–100 km/h", `<small>${car.zeroToHundred}</small>`],
+            ["Vitesse max.", `${car.topSpeed} <small>km/h</small>`],
+            ["Motorisation", `<small>${car.engine}</small>`],
+            ["Transmission", `<small>${car.transmission}</small>`],
+            ["Motricité", `<small>${car.drivetrain}</small>`],
+            ["Énergie", `<small>${car.fuel}</small>`],
+            ["Places", `${car.seats} <small>places</small>`],
+            ["Catégorie", `<small>${car.category}</small>`]
+          ]
+        : [
+            ["Puissance", `${car.power.toLocaleString("fr-FR")} <small>ch</small>`],
+            ["0–100 km/h", `<small>${car.zeroToHundred}</small>`],
+            ["Vitesse max.", `${car.topSpeed} <small>km/h</small>`],
+            ["Motorisation", `<small>${car.engine}</small>`]
+          ];
+      elements.specs.innerHTML = items.map(([label, value]) =>
+        `<div class="spec-item"><span class="spec-label">${label}</span><span class="spec-value">${value}</span></div>`
+      ).join("");
+    }
+
+    function renderFeature(car) {
+      const imageKey = activeView === "engine" ? "enginePhoto" : activeView === "interior" ? "interior" : "exterior";
+      elements.photo.src = car[imageKey];
+      elements.photo.alt = viewAlt[activeView]?.(car) ?? `${car.make} ${car.model} — ${car.engine}, ${car.power} ch`;
+      elements.photoLabel.textContent = viewLabels[activeView] ?? "Fiche technique";
+      elements.makeName.textContent = car.make;
+      elements.name.textContent = car.model;
+      elements.year.textContent = String(car.year);
+      elements.price.textContent = euro.format(car.price);
+      renderSpecs(car);
+      document.querySelectorAll(".tab").forEach(tab => tab.setAttribute("aria-selected", String(tab.dataset.view === activeView)));
+    }
+
+    function renderList(visibleCars) {
+      elements.count.textContent = `${visibleCars.length} modèle${visibleCars.length === 1 ? "" : "s"}`;
+      if (visibleCars.length === 0) {
+        elements.list.innerHTML = '<div class="empty-state"><strong>Aucun modèle trouvé</strong>Essayez une autre marque ou un autre nom.</div>';
+        return;
+      }
+      elements.list.innerHTML = visibleCars.map(car => `
+        <button class="car-card" type="button" data-car-id="${car.id}" aria-current="${car.id === activeId}" aria-label="Afficher ${car.make} ${car.model}">
+          <img src="${car.exterior}" alt="" loading="lazy">
+          <span>
+            <span class="car-name">${car.make} ${car.model}</span>
+            <span class="car-meta">${car.year} · ${car.category}</span>
+            <span class="car-price">${euro.format(car.price)}</span>
+          </span>
+          <span class="card-arrow" aria-hidden="true">›</span>
+        </button>
+      `).join("");
+    }
+
+    function render() {
+      const visibleCars = filteredCars();
+      if (!visibleCars.some(car => car.id === activeId) && visibleCars.length) activeId = visibleCars[0].id;
+      renderList(visibleCars);
+      if (visibleCars.length) renderFeature(cars.find(car => car.id === activeId));
+      else {
+        elements.photo.removeAttribute("src");
+        elements.photo.alt = "";
+        elements.makeName.textContent = "";
+        elements.name.textContent = "Aucun résultat";
+        elements.year.textContent = "";
+        elements.photoLabel.textContent = "Catalogue";
+        elements.specs.innerHTML = "";
+        elements.price.textContent = "—";
+      }
+    }
+
+    [...new Set(cars.map(car => car.make))].sort((a, b) => a.localeCompare(b, "fr")).forEach(make => {
+      const option = document.createElement("option");
+      option.value = make;
+      option.textContent = make;
+      elements.make.append(option);
+    });
+
+    elements.search.addEventListener("input", render);
+    elements.make.addEventListener("change", render);
+    elements.sort.addEventListener("change", render);
+    elements.list.addEventListener("click", event => {
+      const card = event.target.closest("[data-car-id]");
+      if (!card) return;
+      activeId = card.dataset.carId;
+      activeView = "exterior";
+      render();
+    });
+    document.querySelector(".detail-tabs").addEventListener("click", event => {
+      const tab = event.target.closest("[data-view]");
+      if (!tab) return;
+      activeView = tab.dataset.view;
+      render();
+    });
+    document.querySelector("#view-full").addEventListener("click", () => {
+      activeView = "specs";
+      render();
+      document.querySelector("#spec-grid").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    render();
+  </script>
+</body>
+</html>
